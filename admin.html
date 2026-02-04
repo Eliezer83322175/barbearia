@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin | Barbearia Premium</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">✂</div>
+        <span>Admin</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="#" class="active" onclick="showSection('dashboard')">📊 Dashboard</a></li>
+          <li><a href="#" onclick="showSection('appointments')">📅 Agendamentos</a></li>
+          <li><a href="#" onclick="showSection('services')">✂️ Serviços</a></li>
+          <li><a href="#" onclick="showSection('settings')">⚙️ Configurações</a></li>
+          <li><a href="index.html">🏠 Ver Site</a></li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">AD</div>
+          <div class="user-details">
+            <div class="user-name">Administrador</div>
+            <div class="user-role">Barbeiro</div>
+          </div>
+        </div>
+        <button onclick="logout()" class="btn btn-outline w-full">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Mobile Header -->
+      <div class="mobile-header">
+        <button class="mobile-header-btn" onclick="toggleSidebar()">☰</button>
+        <span style="font-weight: 600;">Painel Admin</span>
+        <button class="mobile-header-btn" onclick="logout()">⏻</button>
+      </div>
+
+      <!-- Dashboard Section -->
+      <section id="dashboardSection">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-description">Visão geral da sua barbearia</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Agendamentos Hoje</div>
+            <div class="stat-card-value primary" id="todayAppointments">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Pendentes</div>
+            <div class="stat-card-value" id="pendingAppointments">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Receita do Mês</div>
+            <div class="stat-card-value primary" id="monthRevenue">R$ 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Total de Clientes</div>
+            <div class="stat-card-value" id="totalClients">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Agendamentos de Hoje</h3>
+            <p class="card-description" id="todayDate"></p>
+          </div>
+          <div id="todayAppointmentsList">
+            <!-- Today's appointments will be loaded here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointments Section -->
+      <section id="appointmentsSection" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Agendamentos</h1>
+          <p class="page-description">Gerencie todos os agendamentos</p>
+        </div>
+
+        <div class="card mb-2">
+          <div class="form-group" style="max-width: 300px;">
+            <label class="form-label">Filtrar por data</label>
+            <input type="date" id="filterDate" class="form-input" onchange="loadAllAppointments()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Serviço</th>
+                  <th>Data</th>
+                  <th>Horário</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTable">
+                <!-- Appointments will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services Section -->
+      <section id="servicesSection" class="hidden">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1 class="page-title">Serviços</h1>
+            <p class="page-description">Gerencie os serviços oferecidos</p>
+          </div>
+          <button onclick="openModal('serviceModal'); clearServiceForm();" class="btn btn-primary">+ Novo Serviço</button>
+        </div>
+
+        <div class="services-grid" id="adminServicesGrid">
+          <!-- Services will be loaded here -->
+        </div>
+      </section>
+
+      <!-- Settings Section -->
+      <section id="settingsSection" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Configurações</h1>
+          <p class="page-description">Configure as informações da barbearia</p>
+        </div>
+
+        <div class="card">
+          <form id="settingsForm" onsubmit="saveSettings(event)">
+            <div class="form-group">
+              <label class="form-label">Nome da Barbearia</label>
+              <input type="text" id="settingName" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Endereço</label>
+              <input type="text" id="settingAddress" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Telefone</label>
+              <input type="tel" id="settingPhone" class="form-input" required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Horário de Abertura</label>
+                <input type="time" id="settingOpenTime" class="form-input" required>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Horário de Fechamento</label>
+                <input type="time" id="settingCloseTime" class="form-input" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Dias de Funcionamento</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="0" class="workingDay"> Dom
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="1" class="workingDay" checked> Seg
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="2" class="workingDay" checked> Ter
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="3" class="workingDay" checked> Qua
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="4" class="workingDay" checked> Qui
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="5" class="workingDay" checked> Sex
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                  <input type="checkbox" value="6" class="workingDay" checked> Sáb
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal-overlay" id="serviceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="serviceModalTitle">Novo Serviço</h3>
+        <button class="modal-close" onclick="closeModal('serviceModal')">&times;</button>
+      </div>
+      <form id="serviceForm" onsubmit="saveService(event)">
+        <input type="hidden" id="serviceId">
+        
+        <div class="form-group">
+          <label class="form-label">Nome do Serviço</label>
+          <input type="text" id="serviceName" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" id="serviceDescription" class="form-input" required>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Preço (R$)</label>
+            <input type="number" id="servicePrice" class="form-input" min="0" step="0.01" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Duração (minutos)</label>
+            <input type="number" id="serviceDuration" class="form-input" min="15" step="15" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('serviceModal')" class="btn btn-outline">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Check auth
+    const user = checkAuth('admin');
+    if (!user) {
+      // Will redirect
+    }
+
+    // Show section
+    function showSection(section) {
+      ['dashboard', 'appointments', 'services', 'settings'].forEach(s => {
+        document.getElementById(s + 'Section').classList.add('hidden');
+      });
+      
+      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+      
+      document.getElementById(section + 'Section').classList.remove('hidden');
+      event.target.classList.add('active');
+      
+      if (section === 'dashboard') loadDashboard();
+      if (section === 'appointments') loadAllAppointments();
+      if (section === 'services') loadAdminServices();
+      if (section === 'settings') loadSettings();
+    }
+
+    // Dashboard
+    function loadDashboard() {
+      const today = new Date().toISOString().split('T')[0];
+      const appointments = Store.getAppointments();
+      const users = Store.getUsers().filter(u => u.role === 'client');
+      
+      // Today's appointments
+      const todayApts = appointments.filter(a => a.date === today && a.status !== 'cancelled');
+      document.getElementById('todayAppointments').textContent = todayApts.length;
+      
+      // Pending
+      const pending = appointments.filter(a => a.status === 'pending');
+      document.getElementById('pendingAppointments').textContent = pending.length;
+      
+      // Month revenue
+      const currentMonth = new Date().getMonth();
+      const monthApts = appointments.filter(a => {
+        const aptMonth = new Date(a.date).getMonth();
+        return aptMonth === currentMonth && a.status === 'completed';
+      });
+      const revenue = monthApts.reduce((sum, a) => sum + a.servicePrice, 0);
+      document.getElementById('monthRevenue').textContent = formatCurrency(revenue);
+      
+      // Total clients
+      document.getElementById('totalClients').textContent = users.length;
+      
+      // Today's date
+      document.getElementById('todayDate').textContent = formatDate(today);
+      
+      // Today's appointments list
+      const container = document.getElementById('todayAppointmentsList');
+      if (todayApts.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📅</div>
+            <h3>Nenhum agendamento hoje</h3>
+            <p>Aproveite para descansar ou promover seus serviços!</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="appointments-list">
+            ${todayApts.map(apt => `
+              <div class="appointment-card">
+                <div class="appointment-info">
+                  <h4>${apt.userName} - ${apt.serviceName}</h4>
+                  <p>${apt.time} • ${apt.userPhone || 'Sem telefone'}</p>
+                </div>
+                <div class="appointment-actions">
+                  ${getStatusBadge(apt.status)}
+                  ${apt.status === 'pending' ? `
+                    <button onclick="updateStatus('${apt.id}', 'confirmed')" class="btn btn-sm btn-success">Confirmar</button>
+                  ` : ''}
+                  ${apt.status === 'confirmed' ? `
+                    <button onclick="updateStatus('${apt.id}', 'completed')" class="btn btn-sm btn-primary">Concluir</button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // All Appointments
+    function loadAllAppointments() {
+      const filterDate = document.getElementById('filterDate').value;
+      let appointments = Store.getAppointments();
+      
+      if (filterDate) {
+        appointments = appointments.filter(a => a.date === filterDate);
+      }
+      
+      appointments.sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+      
+      const tbody = document.getElementById('appointmentsTable');
+      
+      if (appointments.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center text-muted" style="padding: 3rem;">
+              Nenhum agendamento encontrado
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      tbody.innerHTML = appointments.map(apt => `
+        <tr>
+          <td>
+            <strong>${apt.userName}</strong><br>
+            <small class="text-muted">${apt.userPhone || '-'}</small>
+          </td>
+          <td>${apt.serviceName}</td>
+          <td>${formatDateShort(apt.date)}</td>
+          <td>${apt.time}</td>
+          <td>${formatCurrency(apt.servicePrice)}</td>
+          <td>${getStatusBadge(apt.status)}</td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              ${apt.status === 'pending' ? `
+                <button onclick="updateStatus('${apt.id}', 'confirmed')" class="btn btn-sm btn-success">Confirmar</button>
+                <button onclick="updateStatus('${apt.id}', 'cancelled')" class="btn btn-sm btn-danger">Cancelar</button>
+              ` : ''}
+              ${apt.status === 'confirmed' ? `
+                <button onclick="updateStatus('${apt.id}', 'completed')" class="btn btn-sm btn-primary">Concluir</button>
+                <button onclick="updateStatus('${apt.id}', 'cancelled')" class="btn btn-sm btn-danger">Cancelar</button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateStatus(id, status) {
+      updateAppointmentStatus(id, status);
+      loadDashboard();
+      loadAllAppointments();
+    }
+
+    // Services
+    function loadAdminServices() {
+      const services = Store.getServices();
+      const container = document.getElementById('adminServicesGrid');
+      
+      container.innerHTML = services.map(service => `
+        <div class="service-card" style="opacity: ${service.active ? 1 : 0.6};">
+          <div class="service-icon">✂</div>
+          <h3>${service.name}</h3>
+          <p>${service.description}</p>
+          <div class="service-price">${formatCurrency(service.price)}</div>
+          <div class="service-duration">${service.duration} minutos</div>
+          <div style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center;">
+            <button onclick="editService('${service.id}')" class="btn btn-sm btn-outline">Editar</button>
+            <button onclick="toggleService('${service.id}')" class="btn btn-sm ${service.active ? 'btn-secondary' : 'btn-success'}">
+              ${service.active ? 'Desativar' : 'Ativar'}
+            </button>
+            <button onclick="removeService('${service.id}')" class="btn btn-sm btn-danger">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearServiceForm() {
+      document.getElementById('serviceModalTitle').textContent = 'Novo Serviço';
+      document.getElementById('serviceId').value = '';
+      document.getElementById('serviceName').value = '';
+      document.getElementById('serviceDescription').value = '';
+      document.getElementById('servicePrice').value = '';
+      document.getElementById('serviceDuration').value = '30';
+    }
+
+    function editService(id) {
+      const services = Store.getServices();
+      const service = services.find(s => s.id === id);
+      
+      if (service) {
+        document.getElementById('serviceModalTitle').textContent = 'Editar Serviço';
+        document.getElementById('serviceId').value = service.id;
+        document.getElementById('serviceName').value = service.name;
+        document.getElementById('serviceDescription').value = service.description;
+        document.getElementById('servicePrice').value = service.price;
+        document.getElementById('serviceDuration').value = service.duration;
+        openModal('serviceModal');
+      }
+    }
+
+    function saveService(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('serviceId').value;
+      const serviceData = {
+        name: document.getElementById('serviceName').value,
+        description: document.getElementById('serviceDescription').value,
+        price: parseFloat(document.getElementById('servicePrice').value),
+        duration: parseInt(document.getElementById('serviceDuration').value)
+      };
+      
+      if (id) {
+        updateService(id, serviceData);
+      } else {
+        addService(serviceData);
+      }
+      
+      closeModal('serviceModal');
+      loadAdminServices();
+    }
+
+    function toggleService(id) {
+      const services = Store.getServices();
+      const service = services.find(s => s.id === id);
+      if (service) {
+        updateService(id, { active: !service.active });
+        loadAdminServices();
+      }
+    }
+
+    function removeService(id) {
+      if (confirm('Tem certeza que deseja excluir este serviço?')) {
+        deleteService(id);
+        loadAdminServices();
+      }
+    }
+
+    // Settings
+    function loadSettings() {
+      const settings = Store.getSettings();
+      
+      document.getElementById('settingName').value = settings.name || '';
+      document.getElementById('settingAddress').value = settings.address || '';
+      document.getElementById('settingPhone').value = settings.phone || '';
+      document.getElementById('settingOpenTime').value = settings.openTime || '09:00';
+      document.getElementById('settingCloseTime').value = settings.closeTime || '20:00';
+      
+      // Working days
+      document.querySelectorAll('.workingDay').forEach(cb => {
+        cb.checked = (settings.workingDays || [1,2,3,4,5,6]).includes(parseInt(cb.value));
+      });
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      
+      const workingDays = [];
+      document.querySelectorAll('.workingDay:checked').forEach(cb => {
+        workingDays.push(parseInt(cb.value));
+      });
+      
+      const settings = {
+        name: document.getElementById('settingName').value,
+        address: document.getElementById('settingAddress').value,
+        phone: document.getElementById('settingPhone').value,
+        openTime: document.getElementById('settingOpenTime').value,
+        closeTime: document.getElementById('settingCloseTime').value,
+        workingDays: workingDays
+      };
+      
+      Store.setSettings(settings);
+      alert('Configurações salvas com sucesso!');
+    }
+
+    // Mobile sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+      document.body.style.overflow = document.getElementById('sidebar').classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Close sidebar when clicking on nav link (mobile)
+    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          toggleSidebar();
+        }
+      });
+    });
+
+    // Initialize
+    loadDashboard();
+  </script>
+</body>
+</html>

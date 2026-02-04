@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro | Barbearia Premium</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 1.5rem;">
+          <div class="logo-icon">✂</div>
+          <span>Barbearia Premium</span>
+        </a>
+        <h1>Crie sua conta</h1>
+        <p>Cadastre-se para agendar seus horários</p>
+      </div>
+
+      <div id="errorAlert" class="alert alert-error hidden"></div>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label" for="name">Nome Completo</label>
+          <input type="text" id="name" class="form-input" placeholder="Seu nome" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" id="email" class="form-input" placeholder="seu@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">Telefone</label>
+          <input type="tel" id="phone" class="form-input" placeholder="(11) 99999-9999" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="password">Senha</label>
+          <input type="password" id="password" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirmar Senha</label>
+          <input type="password" id="confirmPassword" class="form-input" placeholder="Confirme sua senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full btn-lg">Criar Conta</button>
+      </form>
+
+      <div class="auth-divider">
+        <span>ou</span>
+      </div>
+
+      <a href="login.html" class="btn btn-outline w-full">Já tenho uma conta</a>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="index.html">← Voltar para o site</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Redirect if already logged in
+    const currentUser = Store.getCurrentUser();
+    if (currentUser) {
+      window.location.href = currentUser.role === 'admin' ? 'admin.html' : 'cliente.html';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const errorAlert = document.getElementById('errorAlert');
+      
+      if (password !== confirmPassword) {
+        errorAlert.textContent = 'As senhas não coincidem';
+        errorAlert.classList.remove('hidden');
+        return;
+      }
+      
+      const result = register(name, email, phone, password);
+      
+      if (result.success) {
+        window.location.href = 'cliente.html';
+      } else {
+        errorAlert.textContent = result.error;
+        errorAlert.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

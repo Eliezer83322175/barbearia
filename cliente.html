@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Cliente | Barbearia Premium</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">✂</div>
+        <span>Barbearia</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="#" class="active" onclick="showSection('dashboard')">📊 Meus Agendamentos</a></li>
+          <li><a href="#" onclick="showSection('booking')">📅 Novo Agendamento</a></li>
+          <li><a href="index.html">🏠 Voltar ao Site</a></li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">JD</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">João da Silva</div>
+            <div class="user-role">Cliente</div>
+          </div>
+        </div>
+        <button onclick="logout()" class="btn btn-outline w-full">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Mobile Header -->
+      <div class="mobile-header">
+        <button class="mobile-header-btn" onclick="toggleSidebar()">☰</button>
+        <span style="font-weight: 600;">Barbearia Premium</span>
+        <button class="mobile-header-btn" onclick="logout()">⏻</button>
+      </div>
+
+      <!-- Dashboard Section -->
+      <section id="dashboardSection">
+        <div class="page-header">
+          <h1 class="page-title">Meus Agendamentos</h1>
+          <p class="page-description">Visualize e gerencie seus agendamentos</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Total de Agendamentos</div>
+            <div class="stat-card-value" id="totalAppointments">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Próximo Agendamento</div>
+            <div class="stat-card-value primary" id="nextAppointment">-</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header flex justify-between items-center">
+            <div>
+              <h3 class="card-title">Histórico de Agendamentos</h3>
+              <p class="card-description">Seus agendamentos recentes</p>
+            </div>
+            <button onclick="showSection('booking')" class="btn btn-primary">+ Novo Agendamento</button>
+          </div>
+          
+          <div id="appointmentsList">
+            <!-- Appointments will be loaded here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Booking Section -->
+      <section id="bookingSection" class="hidden">
+        <div class="page-header">
+          <h1 class="page-title">Novo Agendamento</h1>
+          <p class="page-description">Escolha o serviço, data e horário</p>
+        </div>
+
+        <!-- Booking Steps -->
+        <div class="booking-steps">
+          <div class="step active" id="step1">
+            <div class="step-number">1</div>
+            <span>Serviço</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step2">
+            <div class="step-number">2</div>
+            <span>Data</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step3">
+            <div class="step-number">3</div>
+            <span>Horário</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step" id="step4">
+            <div class="step-number">4</div>
+            <span>Confirmação</span>
+          </div>
+        </div>
+
+        <!-- Step 1: Service Selection -->
+        <div class="card" id="stepContent1">
+          <h3 class="card-title mb-2">Escolha o Serviço</h3>
+          <div id="servicesList">
+            <!-- Services will be loaded here -->
+          </div>
+        </div>
+
+        <!-- Step 2: Date Selection -->
+        <div class="card hidden" id="stepContent2">
+          <h3 class="card-title mb-2">Escolha a Data</h3>
+          <div id="calendarContainer">
+            <!-- Calendar will be loaded here -->
+          </div>
+        </div>
+
+        <!-- Step 3: Time Selection -->
+        <div class="card hidden" id="stepContent3">
+          <h3 class="card-title mb-2">Escolha o Horário</h3>
+          <p class="text-muted mb-2" id="selectedDateDisplay"></p>
+          <div class="time-slots" id="timeSlots">
+            <!-- Time slots will be loaded here -->
+          </div>
+        </div>
+
+        <!-- Step 4: Confirmation -->
+        <div class="card hidden" id="stepContent4">
+          <h3 class="card-title mb-2">Confirme seu Agendamento</h3>
+          <div id="bookingSummary">
+            <!-- Summary will be loaded here -->
+          </div>
+          <div class="modal-footer">
+            <button onclick="goToStep(1)" class="btn btn-outline">Alterar</button>
+            <button onclick="confirmBooking()" class="btn btn-primary">Confirmar Agendamento</button>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between mt-2" id="stepNavigation">
+          <button id="prevStepBtn" onclick="prevStep()" class="btn btn-outline hidden">← Anterior</button>
+          <button id="nextStepBtn" onclick="nextStep()" class="btn btn-primary" disabled>Próximo →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Check auth
+    const user = checkAuth('client');
+    if (!user) {
+      // Will redirect to login
+    }
+
+    // State
+    let currentStep = 1;
+    let selectedService = null;
+    let selectedDate = null;
+    let selectedTime = null;
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+
+    // Initialize
+    function init() {
+      if (user) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userAvatar').textContent = getInitials(user.name);
+      }
+      loadAppointments();
+      loadServices();
+    }
+
+    // Show section
+    function showSection(section) {
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('bookingSection').classList.add('hidden');
+      
+      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+      
+      if (section === 'dashboard') {
+        document.getElementById('dashboardSection').classList.remove('hidden');
+        document.querySelector('.sidebar-nav a:first-child').classList.add('active');
+        loadAppointments();
+      } else if (section === 'booking') {
+        document.getElementById('bookingSection').classList.remove('hidden');
+        document.querySelector('.sidebar-nav a:nth-child(2)').classList.add('active');
+        resetBooking();
+      }
+    }
+
+    // Load appointments
+    function loadAppointments() {
+      const appointments = getUserAppointments(user.id);
+      const container = document.getElementById('appointmentsList');
+      
+      document.getElementById('totalAppointments').textContent = appointments.length;
+      
+      const upcoming = appointments.find(a => 
+        a.status !== 'cancelled' && 
+        a.status !== 'completed' &&
+        new Date(a.date + 'T' + a.time) > new Date()
+      );
+      
+      if (upcoming) {
+        document.getElementById('nextAppointment').textContent = formatDateShort(upcoming.date);
+      } else {
+        document.getElementById('nextAppointment').textContent = '-';
+      }
+      
+      if (appointments.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📅</div>
+            <h3>Nenhum agendamento</h3>
+            <p>Você ainda não possui agendamentos. Que tal marcar um horário?</p>
+            <button onclick="showSection('booking')" class="btn btn-primary mt-2">Agendar Agora</button>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = `
+        <div class="appointments-list">
+          ${appointments.map(apt => `
+            <div class="appointment-card">
+              <div class="appointment-info">
+                <h4>${apt.serviceName}</h4>
+                <p>${formatDateShort(apt.date)} às ${apt.time} • ${formatCurrency(apt.servicePrice)}</p>
+              </div>
+              <div class="appointment-actions">
+                ${getStatusBadge(apt.status)}
+                ${apt.status === 'pending' ? `
+                  <button onclick="cancelAppointment('${apt.id}')" class="btn btn-sm btn-outline">Cancelar</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Cancel appointment
+    function cancelAppointment(id) {
+      if (confirm('Tem certeza que deseja cancelar este agendamento?')) {
+        updateAppointmentStatus(id, 'cancelled');
+        loadAppointments();
+      }
+    }
+
+    // Load services for booking
+    function loadServices() {
+      const services = getActiveServices();
+      const container = document.getElementById('servicesList');
+      
+      container.innerHTML = services.map(service => `
+        <div class="service-option ${selectedService?.id === service.id ? 'selected' : ''}" 
+             onclick="selectService('${service.id}')">
+          <div class="service-option-info">
+            <div class="service-option-name">${service.name}</div>
+            <div class="service-option-duration">${service.duration} minutos</div>
+          </div>
+          <div class="service-option-price">${formatCurrency(service.price)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Select service
+    function selectService(serviceId) {
+      const services = getActiveServices();
+      selectedService = services.find(s => s.id === serviceId);
+      loadServices();
+      updateStepNavigation();
+    }
+
+    // Calendar functions
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      } else if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      loadCalendar();
+    }
+
+    function loadCalendar() {
+      const container = document.getElementById('calendarContainer');
+      container.innerHTML = generateCalendar(currentYear, currentMonth, selectedDate);
+    }
+
+    function selectDate(dateString) {
+      selectedDate = dateString;
+      loadCalendar();
+      updateStepNavigation();
+    }
+
+    // Load time slots
+    function loadTimeSlots() {
+      const settings = Store.getSettings();
+      const slots = generateTimeSlots(settings.openTime, settings.closeTime);
+      const bookedSlots = getBookedSlots(selectedDate);
+      const container = document.getElementById('timeSlots');
+      
+      document.getElementById('selectedDateDisplay').textContent = `Data selecionada: ${formatDate(selectedDate)}`;
+      
+      container.innerHTML = slots.map(slot => {
+        const isBooked = bookedSlots.includes(slot);
+        const isPast = new Date(selectedDate + 'T' + slot) < new Date();
+        const isDisabled = isBooked || isPast;
+        
+        return `
+          <div class="time-slot ${selectedTime === slot ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}"
+               onclick="${!isDisabled ? `selectTime('${slot}')` : ''}">
+            ${slot}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select time
+    function selectTime(time) {
+      selectedTime = time;
+      loadTimeSlots();
+      updateStepNavigation();
+    }
+
+    // Load booking summary
+    function loadSummary() {
+      const container = document.getElementById('bookingSummary');
+      
+      container.innerHTML = `
+        <div style="display: grid; gap: 1rem; padding: 1rem; background: var(--secondary); border-radius: var(--radius);">
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Serviço:</span>
+            <span class="font-bold">${selectedService.name}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Data:</span>
+            <span class="font-bold">${formatDate(selectedDate)}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Horário:</span>
+            <span class="font-bold">${selectedTime}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Duração:</span>
+            <span class="font-bold">${selectedService.duration} minutos</span>
+          </div>
+          <hr style="border-color: var(--border);">
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Total:</span>
+            <span class="font-bold text-primary" style="font-size: 1.5rem;">${formatCurrency(selectedService.price)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Step navigation
+    function goToStep(step) {
+      currentStep = step;
+      updateStepUI();
+    }
+
+    function nextStep() {
+      if (currentStep < 4) {
+        currentStep++;
+        updateStepUI();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStepUI();
+      }
+    }
+
+    function updateStepUI() {
+      // Update step indicators
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`step${i}`);
+        stepEl.classList.remove('active', 'completed');
+        if (i < currentStep) {
+          stepEl.classList.add('completed');
+        } else if (i === currentStep) {
+          stepEl.classList.add('active');
+        }
+      }
+      
+      // Show/hide step content
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`stepContent${i}`).classList.toggle('hidden', i !== currentStep);
+      }
+      
+      // Load step-specific content
+      if (currentStep === 2) {
+        loadCalendar();
+      } else if (currentStep === 3) {
+        loadTimeSlots();
+      } else if (currentStep === 4) {
+        loadSummary();
+      }
+      
+      // Update navigation buttons
+      document.getElementById('prevStepBtn').classList.toggle('hidden', currentStep === 1);
+      document.getElementById('nextStepBtn').classList.toggle('hidden', currentStep === 4);
+      
+      updateStepNavigation();
+    }
+
+    function updateStepNavigation() {
+      const nextBtn = document.getElementById('nextStepBtn');
+      
+      if (currentStep === 1) {
+        nextBtn.disabled = !selectedService;
+      } else if (currentStep === 2) {
+        nextBtn.disabled = !selectedDate;
+      } else if (currentStep === 3) {
+        nextBtn.disabled = !selectedTime;
+      }
+    }
+
+    function resetBooking() {
+      currentStep = 1;
+      selectedService = null;
+      selectedDate = null;
+      selectedTime = null;
+      currentMonth = new Date().getMonth();
+      currentYear = new Date().getFullYear();
+      updateStepUI();
+      loadServices();
+    }
+
+    // Confirm booking
+    function confirmBooking() {
+      const result = createAppointment(selectedService.id, selectedDate, selectedTime);
+      
+      if (result.success) {
+        alert('Agendamento realizado com sucesso!');
+        showSection('dashboard');
+      } else {
+        alert('Erro: ' + result.error);
+      }
+    }
+
+    // Mobile sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+      document.body.style.overflow = document.getElementById('sidebar').classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Close sidebar when clicking on nav link (mobile)
+    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          toggleSidebar();
+        }
+      });
+    });
+
+    // Initialize
+    init();
+  </script>
+</body>
+</html>

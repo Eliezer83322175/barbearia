@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbearia Premium | Estilo e Tradição</title>
+  <meta name="description" content="Transforme seu visual com nossos barbeiros especialistas. Cortes clássicos e modernos, barba perfeita e uma experiência única.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">✂</div>
+      <span>Barbearia Premium</span>
+    </a>
+    <nav class="nav">
+      <ul class="nav-links">
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+      <div class="nav-buttons" id="navButtons">
+        <a href="login.html" class="btn btn-outline">Entrar</a>
+        <a href="registro.html" class="btn btn-primary">Cadastrar</a>
+      </div>
+    </nav>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </header>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+  <nav class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-header">
+      <span class="logo" style="font-size: 1.1rem;">
+        <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.9rem;">✂</div>
+        Menu
+      </span>
+      <button class="mobile-nav-close" onclick="toggleMobileMenu()">✕</button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="#servicos" onclick="toggleMobileMenu()">Serviços</a></li>
+      <li><a href="#sobre" onclick="toggleMobileMenu()">Sobre</a></li>
+      <li><a href="#contato" onclick="toggleMobileMenu()">Contato</a></li>
+    </ul>
+    <div class="mobile-nav-buttons" id="mobileNavButtons">
+      <a href="login.html" class="btn btn-outline w-full">Entrar</a>
+      <a href="registro.html" class="btn btn-primary w-full">Cadastrar</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">Tradição desde 2010</span>
+      <h1>Estilo e <span>Tradição</span> em Cada Corte</h1>
+      <p>Transforme seu visual com nossos barbeiros especialistas. Cortes clássicos e modernos, barba perfeita e uma experiência única de cuidado masculino.</p>
+      <div class="hero-buttons">
+        <a href="registro.html" class="btn btn-primary btn-lg">Agendar Horário</a>
+        <a href="#servicos" class="btn btn-outline btn-lg">Ver Serviços</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-number">15+</div>
+          <div class="stat-label">Anos de Experiência</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">10k+</div>
+          <div class="stat-label">Clientes Satisfeitos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">5★</div>
+          <div class="stat-label">Avaliação Média</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="section" id="servicos">
+    <div class="section-header">
+      <h2 class="section-title">Nossos Serviços</h2>
+      <p class="section-description">Oferecemos uma variedade de serviços para deixar você com o visual perfeito.</p>
+    </div>
+    <div class="services-grid" id="servicesGrid">
+      <!-- Services will be loaded here -->
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="section" id="sobre" style="background-color: var(--card);">
+    <div class="section-header">
+      <h2 class="section-title">Sobre Nós</h2>
+      <p class="section-description">Uma barbearia tradicional com toques modernos, onde cada corte é uma obra de arte.</p>
+    </div>
+    <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+      <p style="color: var(--muted-foreground); line-height: 1.8; margin-bottom: 2rem;">
+        Fundada em 2010, a Barbearia Premium nasceu da paixão pelo ofício de barbeiro. 
+        Nossa missão é proporcionar não apenas um corte de cabelo, mas uma experiência completa de cuidado masculino. 
+        Com ambiente acolhedor e profissionais altamente qualificados, garantimos que cada visita seja única.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-number">6</div>
+          <div class="stat-label">Barbeiros Especialistas</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">8</div>
+          <div class="stat-label">Serviços Exclusivos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">7</div>
+          <div class="stat-label">Dias por Semana</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="section" id="contato">
+    <div class="section-header">
+      <h2 class="section-title">Entre em Contato</h2>
+      <p class="section-description">Estamos prontos para atendê-lo. Agende seu horário!</p>
+    </div>
+    <div style="max-width: 600px; margin: 0 auto;">
+      <div class="card">
+        <div style="display: grid; gap: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 48px; height: 48px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">📍</div>
+            <div>
+              <h4 style="font-weight: 600; margin-bottom: 0.25rem;">Endereço</h4>
+              <p style="color: var(--muted-foreground);" id="contactAddress">Rua das Tesouras, 123 - Centro</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 48px; height: 48px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">📞</div>
+            <div>
+              <h4 style="font-weight: 600; margin-bottom: 0.25rem;">Telefone</h4>
+              <p style="color: var(--muted-foreground);" id="contactPhone">(11) 99999-9999</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 48px; height: 48px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🕐</div>
+            <div>
+              <h4 style="font-weight: 600; margin-bottom: 0.25rem;">Horário de Funcionamento</h4>
+              <p style="color: var(--muted-foreground);" id="contactHours">Segunda a Sábado: 09:00 - 20:00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <div class="logo-icon">✂</div>
+        <span>Barbearia Premium</span>
+      </div>
+      <p>Estilo e tradição em cada corte desde 2010.</p>
+      <div class="footer-links">
+        <a href="#servicos">Serviços</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#contato">Contato</a>
+        <a href="login.html">Área do Cliente</a>
+      </div>
+      <p style="margin-top: 2rem; font-size: 0.875rem;">© 2024 Barbearia Premium. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Load services
+    function loadServices() {
+      const services = getActiveServices();
+      const grid = document.getElementById('servicesGrid');
+      
+      grid.innerHTML = services.map(service => `
+        <div class="service-card">
+          <div class="service-icon">✂</div>
+          <h3>${service.name}</h3>
+          <p>${service.description}</p>
+          <div class="service-price">${formatCurrency(service.price)}</div>
+          <div class="service-duration">${service.duration} minutos</div>
+        </div>
+      `).join('');
+    }
+
+    // Load settings
+    function loadSettings() {
+      const settings = Store.getSettings();
+      document.getElementById('contactAddress').textContent = settings.address;
+      document.getElementById('contactPhone').textContent = settings.phone;
+      document.getElementById('contactHours').textContent = `Segunda a Sábado: ${settings.openTime} - ${settings.closeTime}`;
+    }
+
+    // Check if user is logged in
+    function updateNavButtons() {
+      const user = Store.getCurrentUser();
+      const navButtons = document.getElementById('navButtons');
+      const mobileNavButtons = document.getElementById('mobileNavButtons');
+      
+      if (user) {
+        const dashboardUrl = user.role === 'admin' ? 'admin.html' : 'cliente.html';
+        const buttonsHTML = `
+          <a href="${dashboardUrl}" class="btn btn-outline">Minha Conta</a>
+          <button onclick="logout()" class="btn btn-secondary">Sair</button>
+        `;
+        navButtons.innerHTML = buttonsHTML;
+        mobileNavButtons.innerHTML = `
+          <a href="${dashboardUrl}" class="btn btn-outline w-full">Minha Conta</a>
+          <button onclick="logout()" class="btn btn-secondary w-full">Sair</button>
+        `;
+      }
+    }
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      document.getElementById('mobileNav').classList.toggle('active');
+      document.getElementById('mobileOverlay').classList.toggle('active');
+      document.body.style.overflow = document.getElementById('mobileNav').classList.contains('active') ? 'hidden' : '';
+    }
+
+    // Initialize
+    loadServices();
+    loadSettings();
+    updateNavButtons();
+  </script>
+</body>
+</html>
